@@ -205,18 +205,17 @@ class KernelWorkflowFlow(Flow[KernelWorkflowState]):
 
 
 def kickoff():
-    method_name= "create_flashinfer_kv_indices"
-    ref_kernel_name= "fused_sigmoid_gating_delta_rule_update_kernel_impl"
+    method_name= ""
+    ref_kernel_name= ""
     human_question=f"Write a '{method_name}' kernel,and by invoking at::vec, the optimal instruction set for different CPU architectures (AVX2, AVX-512, NEON, etc.) is automatically adapted to, eliminating the need to manually write Intrinsics code."
-    ut_link= "https://github.com/sgl-project/sglang/blob/main/test/registered/attention/test_create_kvindices.py"
-    ref_kernel_link="https://github.com/sgl-project/sglang/blob/main/sgl-kernel/csrc/cpu/mamba/fla.cpp"
-    kernel_ref_link= "https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/layers/attention/utils.py"
-    remote_host= "10.239.60.71"
-    remote_user = "yuchangrui"
-    remote_pwd = "Ycr2wy1314"
-    remote_folder= f"/home/yuchangrui/intel_{method_name}"
-    remote_ut_path = f"/home/yuchangrui/intel_{method_name}/test_create_kvindices_new.py"
-
+    ut_link= ""
+    ref_kernel_link=""
+    kernel_ref_link= ""
+    remote_host= ""
+    remote_user = ""
+    remote_pwd = ""
+    remote_folder= ""
+    remote_ut_path = ""
     
     flow = KernelWorkflowFlow(
         method_name=method_name,

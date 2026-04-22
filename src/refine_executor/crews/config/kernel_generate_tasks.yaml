@@ -1,0 +1,11 @@
+generate_single_optimized_code_task:
+  description: >
+    Retrieve the current code snapshot and the approved single final optimization plan
+    → Generate optimized code ONLY for the code location and optimization direction specified in the plan
+    → ONLY modify the target code segment; 100% of other code must remain unchanged
+    → Perform compliance validation on the optimized result, checking that only the target location was modified, no syntax errors exist, and no breaking API changes were made
+    → Save the optimized code if validation passes; rollback to the last working version if validation fails
+  expected_output: >
+    Optimized three core kernel code files, including optimization application details, validation result, and rollback status
+  agent: code_generation_agent
+

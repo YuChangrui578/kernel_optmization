@@ -1,0 +1,22 @@
+inspect_ut_memory_task:
+  description: >
+    Retrieve all keys from global memory to confirm available data.
+    Do NOT ask for any input. All data is already prepared.
+  expected_output: "All global memory keys retrieved successfully"
+  agent: ut_generator_agent
+
+# 获取参考 UT
+get_ut_code_task:
+  description: >
+    Execute get_ut_code tool to fetch reference UT code from link in global memory.
+    Do NOT ask for any input. Do NOT provide additional data.
+  expected_output: "Reference UT code fetched and stored in global memory"
+  agent: ut_generator_agent
+
+# 生成最终 UT
+generate_ut_task:
+  description: >
+    Execute generate_ut tool to create final formatted UT code using data from global memory.
+    Do NOT ask for any input. Do NOT request code or links.
+  expected_output: "Final UT code generated and stored in global memory"
+  agent: ut_generator_agent

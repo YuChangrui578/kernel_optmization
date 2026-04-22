@@ -1,0 +1,55 @@
+initial_proposal_task:
+  description: >
+    [Debate Round 1: Proponent's Initial Proposal]
+    1. Retrieve the full-dimension machine evaluation report, executed optimization history, and available optimization list {fixed_steps}
+    2. Strictly follow the three-tier priority rule, and SELECT THE SINGLE BEST optimization direction from {fixed_steps}
+    3. Output a complete single optimization plan, which must include: optimization direction, precise code location (file name + line numbers), expected gain, bottleneck evidence, and risk mitigation plan
+    4. All content must be backed by hard data from the real evaluation report; vague, unsubstantiated descriptions are prohibited
+  expected_output: >
+    A complete single optimization plan including optimization direction, target file, precise code location, expected gain, bottleneck evidence, and risk mitigation plan
+  agent: optimization_proponent_agent
+
+first_round_objection_task:
+  description: >
+    [Debate Round 2: Critic's First-Round Objections]
+    1. Read the proponent's initial optimization plan
+    2. Launch full-dimension structured challenges across 5 dimensions: priority compliance, optimization direction fit, code location accuracy, risk controllability, and gain rationality
+    3. Every objection must have a clear rationale tied to data from the real machine evaluation report
+    4. You must challenge every core element of the plan; superficial validation is prohibited
+  expected_output: >
+    A structured list of objections, each including: challenge dimension, objection content, supporting evidence, and severity level (fatal/warning/notice)
+  agent: optimization_critic_agent
+
+defense_and_revision_task:
+  description: >
+    [Debate Round 3: Proponent's Defense and Plan Revision]
+    1. Read the initial plan and EVERY SINGLE objection from the critic
+    2. Deliver a precise, targeted response to ALL objections from the critic, with no omissions or evasions
+    3. For each objection, either refute it with real data evidence, or accept the objection and revise the plan accordingly
+    4. Output the revised complete optimization plan, along with detailed responses to each objection
+  expected_output: >
+    Content in two parts: 1. Detailed responses to each of the critic's objections; 2. Revised complete single optimization plan
+  agent: optimization_proponent_agent
+
+second_round_review_task:
+  description: >
+    [Debate Round 4: Critic's Second-Round Deep Review]
+    1. Read the proponent's revised plan and detailed objection responses
+    2. Conduct secondary in-depth validation of the revised plan, and review each of the proponent's defense responses one by one
+    3. Output one of the two results:
+       a. [Consensus Reached]: Acknowledge the revised plan and deliver a clear consensus conclusion
+       b. [Ongoing Challenge]: Launch a new round of structured objections targeting remaining flaws in the revised plan/defense
+  expected_output: >
+    Either a consensus confirmation conclusion, or a new structured list of objections
+  agent: optimization_critic_agent
+
+final_decision_task:
+  description: >
+    [Debate Final: Ultimate Decision]
+    1. Read the complete debate history: initial proposal, two rounds of objections, defense and revision, final consensus/ongoing challenges
+    2. If consensus has been reached between both parties: Output the final confirmed single optimization plan, marked as approved
+    3. If no consensus is reached after 3 full debate rounds: Deliver a final arbitration based on the complete debate history, with a clear "Approved" or "Rejected" conclusion and detailed rationale
+    4. Strictly enforce: The final plan may only contain a single optimization; multiple optimizations are prohibited
+  expected_output: >
+    Final decision plan including: need_optimize (true/false), final single optimization plan, debate conclusion, approval result, and risk warnings
+  agent: optimization_critic_agent

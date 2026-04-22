@@ -1,0 +1,41 @@
+get_kernel_files_task:
+  description: >
+    Call the tool to retrieve the three core files of the Intel CPU kernel: source_code (kernel source), extension_code (Python binding code), and setup_code (compilation configuration code)
+  expected_output: >
+    A dictionary containing the three core kernel code files
+  agent: code_evaluation_agent
+
+static_analysis_task:
+  description: >
+    Perform LLM static analysis on the kernel code, identify performance bottlenecks, compilation risks, vectorization optimization opportunities, and potential syntax errors, then output a static analysis report
+  expected_output: >
+    Structured static analysis report including performance bottlenecks, compilation risks, optimization opportunities, and static performance baseline
+  agent: code_evaluation_agent
+
+compile_evaluation_task:
+  description: >
+    Compile the kernel code natively on the target machine, verify compilation success, and output complete compile logs, warnings, error details, and return code
+  expected_output: >
+    Structured compilation result report including compilation success status, return code, stdout, stderr, compile warnings, and compile errors
+  agent: code_evaluation_agent
+
+correctness_evaluation_task:
+  description: >
+    Execute ONLY if compilation is successful: Run unit tests and precision validation on the target machine, verify kernel functional correctness and precision compliance, then output a correctness verification report
+  expected_output: >
+    Structured correctness verification report including pass status, test case pass rate, failed case details, precision deviation, and execution logs
+  agent: code_evaluation_agent
+
+performance_evaluation_task:
+  description: >
+    Execute ONLY if both compilation and correctness verification pass: Run multiple rounds of stable benchmark tests on the target machine, output real latency, throughput, hardware utilization, performance gain, and other core metrics
+  expected_output: >
+    Structured performance benchmark report including test validity, real latency, throughput, hardware utilization, baseline comparison, and performance gain
+  agent: code_evaluation_agent
+
+save_full_report_task:
+  description: >
+    Combine all results from static analysis, compile validation, correctness verification, and performance benchmarking into a full-dimension evaluation report, and save it to the global tree-structured memory
+  expected_output: >
+    Confirmation message that the full-dimension evaluation report was saved successfully
+  agent: code_evaluation_agent

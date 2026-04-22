@@ -1,0 +1,13 @@
+compile_iteration_task:
+  description: |
+    Execute full remote compilation workflow using data from global memory, without any user input, code repair, or optimization.
+
+    Workflow:
+    1. Call store_code_to_remote tool to upload all code files to remote server.
+    2. Call compile_loop tool to execute remote compilation process.
+    3. Store final compilation result into global memory automatically.
+
+    Result Storage:
+    Compilation result (success/error log) is stored under the "compile_result" key in global memory.
+  expected_output: "Compilation finished; result saved to global memory"
+  agent: compile_code_agent

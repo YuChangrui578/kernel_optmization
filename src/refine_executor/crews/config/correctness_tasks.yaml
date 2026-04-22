@@ -1,0 +1,15 @@
+correctness_verification_task:
+  description: |
+    Execute full automated correctness verification workflow using data from global memory, without any user input, code repair, or optimization.
+
+    Workflow:
+    1. Inspect all available keys in global memory to confirm required data.
+    2. Call store_ut_code tool to clean and upload UT code to remote server.
+    3. Call run_ut_code tool to execute remote unit test and capture runtime errors.
+    4. Update current iteration count in global memory.
+    5. Store test results and error logs to global memory for subsequent analysis.
+
+    Result Storage:
+    UT execution error logs are stored under "ut_run_error" key; iteration count is updated in global memory.
+  expected_output: "UT execution completed; error captured; iteration count updated; correctness result stored"
+  agent: correctness_verification_agent

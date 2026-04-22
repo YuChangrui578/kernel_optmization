@@ -1,0 +1,49 @@
+inspect_memory_keys_task:
+  description: >
+    Retrieve all stored keys from global memory to understand available data structure,
+    without any user input or remote execution.
+    
+    Workflow:
+    1. Access global memory to get all existing keys.
+    2. Confirm available data for subsequent kernel analysis.
+    
+    Result Storage:
+    No data modification, only read available keys.
+  expected_output: "All global memory keys retrieved and confirmed successfully"
+  agent: kernel_analyzer_agent
+
+scan_or_fetch_kernel_task:
+  description: >
+    Check if raw_kernel_code exists in global memory;
+    if exists, skip execution;
+    if not exists, run scan/fetch/parse workflow.
+    Scan repository or fetch kernel code from reference links using data from global memory,
+    parse kernel IO structure and generate kernel description, without any user input or remote execution.
+    
+    Workflow:
+    1. Retrieve configuration and reference links from global memory.
+    2. Scan local repository or fetch kernel code from remote links.
+    3. Parse kernel input/output structure.
+    4. Generate clear kernel function description.
+    5. Clean and store raw code, IO result, and description into global memory.
+    
+    Result Storage:
+    Raw kernel code, raw reference code, kernel IO result, and kernel description are stored in global memory.
+  expected_output: "Kernel code scanned, parsed and stored in global memory successfully"
+  agent: kernel_analyzer_agent
+
+parse_kernel_input_output_task:
+  description: >
+    Parse kernel input/output tensor information from global memory,
+    format details including name, meaning, shape, and inference role,
+    without any user input or remote execution.
+    
+    Workflow:
+    1. Retrieve kernel IO analysis result from global memory.
+    2. Parse and format tensor details automatically.
+    3. Store structured inputs and outputs into global memory.
+    
+    Result Storage:
+    Formatted input and output tensor information are stored in global memory.
+  expected_output: "Formatted kernel input/output information stored in global memory successfully"
+  agent: kernel_analyzer_agent

@@ -1,0 +1,15 @@
+generate_init_code_task:
+  description: |
+    Check for existing kernel code in global memory, skip redundant generation if code exists,
+    generate initial kernel code package if needed, without any remote execution or user input.
+
+    Workflow:
+    1. Check existence of source_code in global memory using tool.
+    2. Skip generation if code already exists.
+    3. Generate complete kernel code package using data from global memory if no code exists.
+    4. Store the generated code package into global memory.
+
+    Result Storage:
+    The complete kernel code package (source, extension, setup) is stored in global memory under key "code_dict".
+  expected_output: "Kernel code package ready; code_dict stored in global memory"
+  agent: generate_init_code_agent

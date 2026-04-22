@@ -1,0 +1,17 @@
+smart_optimize_task:
+  description: |
+    Execute unified automatic code optimization based on global optimize_type, without any remote execution.
+
+    Workflow:
+    1. Retrieve optimize_type and all required data from global memory.
+    2. Execute corresponding repair:
+       - "compile": Fix compilation errors using compile_result.
+       - "correctness": Fix kernel logic or UT code using ut_run_error.
+       - "manual": Perform manual-guided refinement using custom repair strategy.
+    3. Generate and clean refined code and UT files.
+    4. Update all refined content back to global memory.
+
+    Result Storage:
+    Refined source code, extension code, setup code, and UT code are updated in global memory.
+  expected_output: "Optimization completed and global memory updated"
+  agent: optimize_code_agent

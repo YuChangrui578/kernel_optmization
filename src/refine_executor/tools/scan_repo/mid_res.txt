@@ -1,0 +1,128 @@
+You are a top-tier expert in SGLang and Triton kernels.
+
+Analyze the Triton kernel below and provide a complete semantic explanation:
+
+REQUIRED OUTPUT ITEMS FOR EVERY INPUT & OUTPUT:
+1. Meaning (what it is)
+2. Tensor Shape (if applicable)
+3. Role in model inference
+4. Real usage in LLM
+
+Kernel: create_flashinfer_kv_indices_triton
+File: /home/changrui/sglang/python/sglang/srt/layers/attention/utils.py
+
+Code:
+def create_flashinfer_kv_indices_triton(
+    req_to_token_ptr,  # [max_batch, max_context_len]
+    req_pool_indices_ptr,
+    page_kernel_lens_ptr,
+    kv_indptr,
+    kv_start_idx,
+    kv_indices_ptr,
+    req_to_token_ptr_stride: tl.constexpr,
+):
+    BLOCK_SIZE: tl.constexpr = 512
+    pid = tl.program_id(axis=0)
+
+    # find the req pool idx, this is for batch to token
+    req_pool_index = tl.load(req_pool_indices_ptr + pid)
+    kv_indices_offset = tl.load(kv_indptr + pid)
+
+    kv_start = 0
+    kv_end = 0
+    if kv_start_idx:
+        kv_start = tl.load(kv_start_idx + pid).to(tl.int32)
+        kv_end = kv_start
+    kv_end += tl.load(page_kernel_lens_ptr + pid).to(tl.int32)
+
+    num_loop = tl.cdiv(kv_end - kv_start, BLOCK_SIZE)
+    for i in range(num_loop):
+        # index into req_to_token_ptr needs to be int64
+        offset = tl.arange(0, BLOCK_SIZE).to(tl.int64) + i * BLOCK_SIZE
+        mask = offset < kv_end - kv_start
+        data = tl.load(
+            req_to_token_ptr
+            + req_pool_index * req_to_token_ptr_stride
+            + kv_start
+            + offset,
+            mask=mask,
+        )
+        tl.store(kv_indices_ptr + kv_indices_offset + offset, data, mask=mask)
+
+Call Chains:
+[
+  {
+    "path": [
+      "create_flashinfer_kv_indices_triton",
+      "update_single_wrapper"
+    ],
+    "vars": [
+      {
+        "kernel_param": "req_to_token_ptr",
+        "expr": "self.req_to_token",
+        "type": "class_attribute",
+        "source": "class attribute self.req_to_token"
+      },
+      {
+        "kernel_param": "req_pool_indices_ptr",
+        "expr": "req_pool_indices",
+        "type": "variable",
+        "source": "variable req_pool_indices in /home/changrui/sglang/python/sglang/srt/layers/attention/aiter_backend.py"
+      },
+      {
+        "kernel_param": "page_kernel_lens_ptr",
+        "expr": "paged_kernel_lens",
+        "type": "variable",
+        "source": "variable paged_kernel_lens in /home/changrui/sglang/python/sglang/srt/layers/attention/aiter_backend.py"
+      },
+      {
+        "kernel_param": "kv_indptr",
+        "expr": "kv_indptr",
+        "type": "variable",
+        "source": "variable kv_indptr in /home/changrui/sglang/python/sglang/srt/layers/attention/aiter_backend.py"
+      },
+      {
+        "kernel_param": "kv_start_idx",
+        "expr": "kv_start_idx",
+        "type": "variable",
+        "source": "variable kv_start_idx in /home/changrui/sglang/python/sglang/srt/layers/attention/aiter_backend.py"
+      },
+      {
+        "kernel_param": "kv_indices_ptr",
+        "expr": "kv_indices",
+        "type": "variable",
+        "source": "variable kv_indices in /home/changrui/sglang/python/sglang/srt/layers/attention/aiter_backend.py"
+      },
+      {
+        "kernel_param": "req_to_token_ptr_stride",
+        "expr": "self.req_to_token.shape[1]",
+        "type": "expression",
+        "source": "self.req_to_token.shape[1]"
+      }
+    ],
+    "caller_code": "def update_single_wrapper(\n        self,\n        req_pool_indices: torch.Tensor,\n        seq_lens: torch.Tensor,\n        seq_lens_cpu: Optional[torch.Tensor],\n        seq_lens_sum: int,\n        prefix_lens: torch.Tensor,\n        prefill_wrappers: List[BatchPrefillWithPagedKVCacheWrapper],\n        use_ragged: bool,\n        encoder_lens: Optional[torch.Tensor],\n        spec_info: Optional[SpecInput],\n        fixed_split_size: Optional[int] = None,\n        multi_item_params: Optional[MultiItemScoringParams] = None,\n    ):\n        if use_ragged:\n            # TODO: remove this device sync, we can use forward_batch.extend_prefix_lens_cpu\n            # and forward_batch.extend_seq_lens_cpu\n            paged_kernel_lens = prefix_lens\n            paged_kernel_lens_sum = paged_kernel_lens.sum().item()\n        else:\n            paged_kernel_lens = seq_lens\n            paged_kernel_lens_sum = seq_lens_sum\n\n        self.call_begin_forward(\n            self.prefill_wrapper_ragged,\n            prefill_wrappers[0],\n            req_pool_indices,\n            paged_kernel_lens,\n            paged_kernel_lens_sum,\n            seq_lens,\n            prefix_lens,\n            None,\n            self.kv_indptr[0],\n            self.qo_indptr[0],\n            use_ragged,\n            spec_info,\n            fixed_split_size=fixed_split_size,\n            multi_item_params=multi_item_params,\n        )"
+  }
+]
+
+OUTPUT STRICT JSON ONLY, NO extra text.
+
+JSON FORMAT:
+{
+  "kernel": "create_flashinfer_kv_indices_triton",
+  "inputs": [
+    {
+      "name": "parameter name",
+      "meaning": "clear explanation",
+      "shape": "tensor shape",
+      "inference_role": "role in forward"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "output tensor name",
+      "meaning": "what it represents",
+      "shape": "tensor shape",
+      "inference_role": "how it is used"
+    }
+  ]
+}
